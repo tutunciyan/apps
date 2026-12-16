@@ -175,6 +175,28 @@ body{
         </select>
       </div>
     </div>
+    <div class="fg">
+      <label class="fl" for="cfgDays">Forecast days</label>
+      <select class="fi" id="cfgDays">
+        <option value="0">Off</option>
+        <option value="1">1 day</option>
+        <option value="2">2 days</option>
+        <option value="3">3 days</option>
+        <option value="4">4 days</option>
+        <option value="5">5 days</option>
+        <option value="6">6 days</option>
+        <option value="7">7 days</option>
+        <option value="8">8 days</option>
+        <option value="9">9 days</option>
+        <option value="10">10 days</option>
+        <option value="11">11 days</option>
+        <option value="12">12 days</option>
+        <option value="13">13 days</option>
+        <option value="14">14 days</option>
+        <option value="15">15 days</option>
+        <option value="16" selected>16 days</option>
+      </select>
+    </div>
     <button class="btn-go" onclick="connect()">Connect Station</button>
     <div class="setup-err" id="setupErr"></div>
     <div class="inst-row h" id="instRow">
@@ -397,7 +419,7 @@ body{
 
   <!-- 15-DAY FORECAST -->
   <div class="fcast" id="fcastEl">
-    <div class="ftitle">16-Day Forecast</div>
+    <div class="ftitle" id="fcastTitle">16-Day Forecast</div>
     <div class="frow" id="fRow"></div>
   </div>
 </div><!-- /dash -->
@@ -450,7 +472,7 @@ const f1=v=>v!=null?Number(v).toFixed(1):'—';
 const f0=v=>v!=null?Math.round(Number(v)).toString():'—';
 
 // ── CONFIG ──
-let cfg={stationId:'',apiKey:'',units:'m',refresh:300};
+let cfg={stationId:'',apiKey:'',units:'m',refresh:300,days:16};
 function loadCfg(){if(!_instId)return;try{const s=localStorage.getItem(cfgKey());if(s)cfg={...cfg,...JSON.parse(s)};}catch(e){}}
 function saveCfg(){if(!_instId)return;try{localStorage.setItem(cfgKey(),JSON.stringify(cfg));}catch(e){}}
 
@@ -609,7 +631,8 @@ function renderObs(obs,fc){
 function renderForecast(daily){
   const row=$('fRow'); row.innerHTML='';
   if(!daily?.time) return;
-  const n=Math.min(16,daily.time.length);
+  const n=Math.min(cfg.days||16,daily.time.length);
+  st('fcastTitle',`${n}-Day Forecast`);
   for(let i=0;i<n;i++){
     const c=document.createElement('div');
     c.className='fc'+(i===0?' td':'');
@@ -664,12 +687,12 @@ async function fetchData(firstLoad=false){
     if(!obs) throw new Error('No data returned for this station.');
 
     let fc=null;
-    if(obs.lat!=null&&obs.lon!=null){
+    if(obs.lat!=null&&obs.lon!=null&&cfg.days>0){
       try{
         const tUnit=isM()?'celsius':'fahrenheit';
         const pUnit=isM()?'mm':'inch';
         const fcUrl=`https://api.open-meteo.com/v1/forecast`+
-          `?latitude=${obs.lat}&longitude=${obs.lon}&forecast_days=16&timezone=auto`+
+          `?latitude=${obs.lat}&longitude=${obs.lon}&forecast_days=${cfg.days||16}&timezone=auto`+
           `&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max`+
           `&temperature_unit=${tUnit}&precipitation_unit=${pUnit}`;
         const fcRes=await fetch(fcUrl);
@@ -680,10 +703,10 @@ async function fetchData(firstLoad=false){
     $('spinEl').classList.add('h');
     $('hdr').classList.remove('h');
     $('dash').classList.remove('h');
-    $('fcastEl').classList.toggle('h',!fc?.daily);
+    $('fcastEl').classList.toggle('h',!fc?.daily||cfg.days===0);
 
     renderObs(obs,fc);
-    if(fc?.daily) renderForecast(fc.daily);
+    if(fc?.daily&&cfg.days>0) renderForecast(fc.daily);
 
   }catch(e){
     $('spinEl').classList.add('h');
@@ -727,7 +750,7 @@ function connect(){
   if(!key){$('setupErr').textContent='Enter your API key.';return;}
   $('setupErr').textContent='';
   assignId();
-  cfg={stationId:sid,apiKey:key,units:$('cfgUnits').value,refresh:+$('cfgRef').value||300};
+  cfg={stationId:sid,apiKey:key,units:$('cfgUnits').value,refresh:+$('cfgRef').value||300,days:+$('cfgDays').value||16};
   saveCfg(); loadHist();
   $('overlay').classList.add('h');
   fetchData(true).then(()=>startTimer());
@@ -735,7 +758,7 @@ function connect(){
 
 function openCfg(){
   $('cfgStn').value=cfg.stationId; $('cfgKey').value=cfg.apiKey;
-  $('cfgUnits').value=cfg.units; $('cfgRef').value=cfg.refresh;
+  $('cfgUnits').value=cfg.units; $('cfgRef').value=cfg.refresh; $('cfgDays').value=cfg.days||16;
   $('setupErr').textContent=''; _showInstId(); $('overlay').classList.remove('h');
 }
 
