@@ -1,0 +1,761 @@
+<title>WU Weather Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;700&display=swap">
+<style>
+/* Layout: setup overlay → header / [temp-panel | 2×3 metrics] / 15-day forecast */
+:root {
+  --bg:     #141418;
+  --card:   #1c1c22;
+  --fg:     #e2e2ec;
+  --muted:  #80809a;
+  --dim:    #48485a;
+  --border: #28283a;
+  --amber:  #e8a030;
+  --blue:   #4ab4da;
+  --green:  #42c842;
+  --red:    #e84848;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.4;
+  min-height:100vh;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+
+/* ── SETUP OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(8,8,12,.93);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:30px 32px;width:100%;max-width:420px}
+.setup-logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.smark{width:44px;height:44px;border-radius:9px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:#fff}
+.sname .w{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700}
+.sname .s{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.setup-h{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;margin-bottom:5px}
+.setup-sub{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.fg{margin-bottom:13px}
+.fl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+.fi{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:9px 11px;font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--blue)}
+.fi::placeholder{color:var(--dim)}
+.frow2{display:flex;gap:10px}
+.frow2 .fg{flex:1}
+.fhint{font-size:11px;color:var(--dim);margin-top:4px}
+.fhint a{color:var(--blue);text-decoration:none}
+.btn-go{width:100%;margin-top:4px;background:var(--blue);color:#000;border:none;border-radius:7px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:opacity .15s}
+.btn-go:hover{opacity:.85}
+.setup-err{font-size:12px;color:var(--red);margin-top:9px;text-align:center;min-height:16px}
+
+/* ── SPINNER ── */
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40vh;gap:14px}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-txt{font-size:13px;color:var(--muted)}
+
+/* ── HEADER ── */
+.hdr{display:flex;align-items:center;gap:14px;padding-block:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.lmark{width:40px;height:40px;border-radius:9px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:#fff}
+.lname .w{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.3px}
+.lname .s{font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stn{flex:1;min-width:0}
+.stn-id{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600}
+.stn-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot.on{background:var(--green);box-shadow:0 0 5px var(--green)}
+.dot.off{background:var(--dim)}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.clock{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-1px;text-align:right}
+.clock sup{font-size:13px;font-weight:500;vertical-align:super;letter-spacing:0}
+.cdate{font-size:11px;color:var(--muted);text-align:right;margin-top:1px}
+.gear{background:none;border:1px solid var(--border);border-radius:7px;color:var(--muted);padding:7px 9px;font-size:15px;cursor:pointer;line-height:1;transition:color .15s,border-color .15s}
+.gear:hover{color:var(--fg);border-color:var(--muted)}
+
+/* ── ERROR BAR ── */
+.errbar{display:none;background:rgba(232,72,72,.1);border:1px solid rgba(232,72,72,.25);border-radius:6px;padding:7px 11px;font-size:12px;color:#f09090;margin-block:7px}
+
+/* ── MAIN ── */
+.main{display:flex;gap:8px;padding-block:8px;align-items:start}
+
+/* Temp panel */
+.tp{flex:0 0 288px}
+.tdisp{display:flex;align-items:flex-start}
+.tint{font-family:'Space Grotesk',sans-serif;font-size:130px;font-weight:700;line-height:.88;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-6px}
+.tsuf{display:flex;flex-direction:column;padding-top:6px;min-height:112px}
+.tunit{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:300;color:var(--fg);margin-left:3px}
+.tspc{flex:1}
+.tdec{font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1}
+.tfl{font-size:15px;color:var(--muted);margin-top:7px}
+.cond{display:flex;align-items:center;gap:10px;margin-top:14px}
+.cicon{font-size:44px;flex-shrink:0;line-height:1}
+.cname{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:500}
+.cdesc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;max-width:195px}
+.lohi{margin-top:20px}
+.lohi-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.lohi-lbl strong{color:var(--fg);font-weight:600}
+.sltrack{height:6px;border-radius:3px;background:linear-gradient(to right,#3878d8 0%,#4ab4da 22%,#42c842 44%,#d8a030 68%,#e05828 100%);position:relative}
+.slthumb{width:14px;height:14px;background:var(--amber);border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);border:2px solid var(--bg);box-shadow:0 0 6px rgba(232,160,48,.5)}
+
+/* Metric grid */
+.mgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 14px}
+.clabel{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
+.bval{font-family:'Space Grotesk',sans-serif;font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bunit{font-size:17px;font-weight:300;color:var(--muted)}
+.sl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:9px;margin-bottom:2px}
+.sv{font-family:'Space Grotesk',sans-serif;font-size:19px;font-variant-numeric:tabular-nums}
+.sv small{font-size:11px;color:var(--muted)}
+.r2{display:flex;justify-content:space-between;gap:6px;margin-top:9px}
+.ci{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ci svg{flex-shrink:0}
+
+/* ── FORECAST ── */
+.fcast{border-top:1px solid var(--border);padding-block:11px;margin-bottom:8px}
+.ftitle{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.frow{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:9px 7px;text-align:center}
+.fc.td{border-color:var(--blue);background:rgba(74,180,218,.07)}
+.fcd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.fcdt{font-size:10px;color:var(--muted)}
+.fcic{font-size:25px;margin:5px 0 4px;line-height:1}
+.fct{font-size:12px;font-variant-numeric:tabular-nums}
+.fchi{color:var(--fg);font-weight:500}
+.fclo{color:var(--muted)}
+.fcp{font-size:10px;color:var(--blue);margin-top:3px}
+.fcbar{height:2px;background:var(--border);border-radius:1px;margin-top:4px;overflow:hidden}
+.fcbf{height:100%;background:var(--blue);border-radius:1px}
+
+@media(max-width:820px){.main{flex-direction:column}.tp{flex:none;width:100%}.mgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.mgrid{grid-template-columns:1fr}.tint{font-size:96px}}
+.inst-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.inst-id{font-family:monospace;font-size:12px;color:var(--blue);background:rgba(74,180,218,.08);padding:2px 7px;border-radius:4px;letter-spacing:.03em}
+.inst-copy{margin-left:auto;background:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:11px;padding:4px 9px;cursor:pointer;transition:color .15s,border-color .15s}
+.inst-copy:hover{color:var(--fg);border-color:var(--muted)}
+.h{display:none!important}
+</style>
+
+<!-- SETUP OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <div class="smark">wu</div>
+      <div class="sname"><div class="w">Weather Underground</div><div class="s">Personal Weather Station</div></div>
+    </div>
+    <div class="setup-h">Connect your station</div>
+    <div class="setup-sub">Enter your PWS station ID and Weather Underground API key.</div>
+    <div class="fg">
+      <label class="fl" for="cfgStn">Station ID</label>
+      <input class="fi" id="cfgStn" type="text" placeholder="e.g. IFREIL9" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="fg">
+      <label class="fl" for="cfgKey">API Key</label>
+      <input class="fi" id="cfgKey" type="password" placeholder="Your Weather Underground API key" autocomplete="off">
+      <div class="fhint">Get a free key at <a href="https://www.wunderground.com/member/api-keys" target="_blank">wunderground.com/member/api-keys</a></div>
+    </div>
+    <div class="frow2">
+      <div class="fg">
+        <label class="fl" for="cfgUnits">Units</label>
+        <select class="fi" id="cfgUnits">
+          <option value="m">Metric (°C, km/h, hPa)</option>
+          <option value="e">Imperial (°F, mph, inHg)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl" for="cfgRef">Auto-refresh</label>
+        <select class="fi" id="cfgRef">
+          <option value="10">Every 10 sec</option>
+          <option value="30">Every 30 sec</option>
+          <option value="60">Every 1 min</option>
+          <option value="300" selected>Every 5 min</option>
+          <option value="600">Every 10 min</option>
+          <option value="900">Every 15 min</option>
+          <option value="1800">Every 30 min</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-go" onclick="connect()">Connect Station</button>
+    <div class="setup-err" id="setupErr"></div>
+    <div class="inst-row h" id="instRow">
+      <span>Instance ID</span>
+      <code class="inst-id" id="instId"></code>
+      <button class="inst-copy" onclick="copyInstUrl()">Copy panel URL</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER (hidden until connected) -->
+<div class="hdr h" id="hdr">
+  <div class="logo">
+    <div class="lmark">wu</div>
+    <div class="lname"><div class="w">Weather Underground</div><div class="s">Personal Weather Station</div></div>
+  </div>
+  <div class="stn">
+    <div class="stn-id" id="stnId">—</div>
+    <div class="stn-meta">
+      <span id="stnLoc">—</span>
+      <span class="dot off" id="connDot"></span>
+      <span id="connTxt">—</span>
+      <span id="obsAgo">—</span>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div>
+      <div class="clock" id="clock"></div>
+      <div class="cdate" id="cdate"></div>
+    </div>
+    <button class="gear" onclick="openCfg()" title="Settings">⚙</button>
+  </div>
+</div>
+
+<div class="errbar" id="errBar"></div>
+
+<!-- SPINNER -->
+<div class="spinner-wrap h" id="spinEl">
+  <div class="spinner"></div>
+  <div class="spin-txt" id="spinTxt">Fetching station data…</div>
+</div>
+
+<!-- DASHBOARD (hidden until data loads) -->
+<div class="h" id="dash">
+  <div class="main">
+
+    <!-- Temp panel -->
+    <div class="tp">
+      <div class="tdisp">
+        <div class="tint" id="tInt">—</div>
+        <div class="tsuf">
+          <div class="tunit" id="tUnit">°C</div>
+          <div class="tspc"></div>
+          <div class="tdec" id="tDec"></div>
+        </div>
+      </div>
+      <div class="tfl">Feels Like <span id="tFl">—</span>°</div>
+      <div class="cond">
+        <div class="cicon" id="cIcon">🌡️</div>
+        <div>
+          <div class="cname" id="cName">—</div>
+          <div class="cdesc" id="cDesc">—</div>
+        </div>
+      </div>
+      <div class="lohi">
+        <div class="lohi-lbl"><span>LOW <strong id="tLo">—</strong></span><span>HIGH <strong id="tHi">—</strong></span></div>
+        <div class="sltrack"><div class="slthumb" id="thumb" style="left:50%"></div></div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="mgrid">
+
+      <!-- HUMIDITY -->
+      <div class="card">
+        <div class="clabel">Humidity</div>
+        <div class="ci">
+          <div>
+            <div class="bval"><span id="vHum">—</span><span class="bunit">%</span></div>
+            <div class="sl">Dew Point</div>
+            <div class="sv"><span id="vDew">—</span>°</div>
+          </div>
+          <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+            <circle cx="34" cy="34" r="27" fill="none" stroke="#24243a" stroke-width="6"/>
+            <circle id="hArc" cx="34" cy="34" r="27" fill="none" stroke="var(--blue)" stroke-width="6"
+              stroke-linecap="round" transform="rotate(-90 34 34)" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- WIND -->
+      <div class="card">
+        <div class="clabel">Wind</div>
+        <div class="ci">
+          <div>
+            <div class="bval" style="font-size:40px"><span id="vWind">—</span><span class="bunit" style="font-size:12px" id="vWindU"> km/h</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px"><span id="vWDir">—</span> · <span id="vWDeg">—</span>°</div>
+            <div class="r2">
+              <div><div class="sl">Gusts</div><div class="sv"><span id="vGust">—</span><small id="vGustU"> km/h</small></div></div>
+              <div><div class="sl">Peak Today</div><div class="sv"><span id="vWPk">—</span><small id="vWPkU"> km/h</small></div></div>
+            </div>
+          </div>
+          <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+            <circle cx="34" cy="34" r="30" fill="#18181f" stroke="#24243a" stroke-width="1.5"/>
+            <circle cx="34" cy="34" r="21" fill="none" stroke="#20202e" stroke-width="1"/>
+            <text x="34" y="11" text-anchor="middle" fill="var(--dim)" font-size="8.5" font-family="Inter,sans-serif">N</text>
+            <text x="34" y="61" text-anchor="middle" fill="var(--dim)" font-size="8.5" font-family="Inter,sans-serif">S</text>
+            <text x="8"  y="37" text-anchor="middle" fill="var(--dim)" font-size="8.5" font-family="Inter,sans-serif">W</text>
+            <text x="60" y="37" text-anchor="middle" fill="var(--dim)" font-size="8.5" font-family="Inter,sans-serif">E</text>
+            <g id="wNeedle" transform="rotate(0 34 34)">
+              <polygon points="34,7 30,30 34,27 38,30" fill="var(--amber)"/>
+              <polygon points="34,61 30,38 34,41 38,38" fill="#404050"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- PRESSURE -->
+      <div class="card">
+        <div class="clabel">Pressure</div>
+        <div class="ci" style="align-items:start">
+          <div style="flex:1">
+            <div class="bval" style="font-size:38px"><span id="vPres">—</span><span class="bunit" style="font-size:12px" id="vPresU"> hPa</span></div>
+            <div class="r2" style="margin-top:14px">
+              <div>
+                <div class="sl">Trend</div>
+                <div class="sv" style="font-size:16px;display:flex;align-items:center;gap:3px">
+                  <span id="vPArrow" style="color:var(--blue)">—</span><span id="vPTrend">—</span>
+                </div>
+              </div>
+              <div>
+                <div class="sl">3-HR Change</div>
+                <div class="sv" style="font-size:15px"><span id="vPCh">—</span><small id="vPChU"> hPa</small></div>
+              </div>
+            </div>
+          </div>
+          <svg width="66" height="50" viewBox="0 0 66 50" aria-hidden="true">
+            <path d="M5,44 A28,28 0 0,1 61,44" fill="none" stroke="#24243a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M5,44 A28,28 0 0,1 61,44" fill="none" stroke="#d05830" stroke-width="5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="20"/>
+            <line id="pNeedle" x1="33" y1="44" x2="33" y2="18" stroke="#f04030" stroke-width="2.5" stroke-linecap="round" transform="rotate(0 33 44)"/>
+            <circle cx="33" cy="44" r="3" fill="#888"/>
+            <text id="pLo" x="3"  y="50" fill="var(--dim)" font-size="7" font-family="Inter,sans-serif">960</text>
+            <text id="pHi" x="51" y="50" fill="var(--dim)" font-size="7" font-family="Inter,sans-serif">1060</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- PRECIPITATION -->
+      <div class="card">
+        <div class="clabel">Precipitation</div>
+        <div class="ci">
+          <div>
+            <div class="bval"><span id="vPrec">—</span><span class="bunit" id="vPrecU">mm</span></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Today</div>
+            <div class="r2">
+              <div><div class="sl">Rate</div><div class="sv"><span id="vRate">—</span><small id="vRateU"> mm/hr</small></div></div>
+              <div><div class="sl">7-Day</div><div class="sv"><span id="v7d">—</span><small id="v7dU"> mm</small></div></div>
+            </div>
+          </div>
+          <svg width="36" height="78" viewBox="0 0 36 78" aria-hidden="true">
+            <rect x="10" y="6" width="16" height="56" rx="2" fill="none" stroke="#303048" stroke-width="1.5"/>
+            <rect id="rCol" x="12" y="61" width="12" height="0" fill="var(--blue)" rx="1"/>
+            <line x1="10" y1="62" x2="26" y2="62" stroke="#303048" stroke-width="1"/>
+            <line x1="10" y1="48" x2="18" y2="48" stroke="#303048" stroke-width="1"/>
+            <line x1="10" y1="34" x2="18" y2="34" stroke="#303048" stroke-width="1"/>
+            <line x1="10" y1="20" x2="26" y2="20" stroke="#303048" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- UV INDEX -->
+      <div class="card">
+        <div class="clabel">UV Index</div>
+        <div class="ci">
+          <div>
+            <div class="bval"><span id="vUV">—</span></div>
+            <div id="vUVLv" style="font-size:15px;font-weight:500;color:var(--green);margin-top:3px">—</div>
+            <div class="sl" style="margin-top:10px">Protection</div>
+            <div id="vUVPr" style="font-size:12px;color:var(--muted)">—</div>
+          </div>
+          <svg width="58" height="68" viewBox="0 0 58 68" aria-hidden="true">
+            <polygon points="29,5 1,63 57,63" fill="#1a1a26" stroke="#28283a" stroke-width="1.5"/>
+            <polygon id="uvL"  points="1,63  57,63 41,51 17,51" fill="#42c842" opacity="0"/>
+            <polygon id="uvM"  points="17,51 41,51 37,39 21,39" fill="#f0c030" opacity="0"/>
+            <polygon id="uvH"  points="21,39 37,39 33,27 25,27" fill="#f06030" opacity="0"/>
+            <polygon id="uvVH" points="25,27 33,27 31,16 27,16" fill="#c040c0" opacity="0"/>
+            <polygon id="uvX"  points="27,16 31,16 29,5"         fill="#c040c0" opacity="0"/>
+            <polygon points="29,5 1,63 57,63" fill="none" stroke="#28283a" stroke-width="1.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- SOLAR RADIATION -->
+      <div class="card">
+        <div class="clabel">Solar Radiation</div>
+        <div class="ci">
+          <div>
+            <div class="bval" style="font-size:36px"><span id="vSol">—</span><span class="bunit" style="font-size:11px"> W/m²</span></div>
+            <div class="sl" style="margin-top:12px">Peak Today</div>
+            <div class="sv"><span id="vSolPk">—</span><small> W/m²</small></div>
+          </div>
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <g id="sRays" stroke="#888" stroke-width="2.5" stroke-linecap="round" opacity="0.25">
+              <line x1="32" y1="4"  x2="32" y2="11"/>
+              <line x1="32" y1="53" x2="32" y2="60"/>
+              <line x1="4"  y1="32" x2="11" y2="32"/>
+              <line x1="53" y1="32" x2="60" y2="32"/>
+              <line x1="12" y1="12" x2="17" y2="17"/>
+              <line x1="47" y1="47" x2="52" y2="52"/>
+              <line x1="52" y1="12" x2="47" y2="17"/>
+              <line x1="17" y1="47" x2="12" y2="52"/>
+            </g>
+            <circle id="sDisc" cx="32" cy="32" r="16" fill="#888" opacity="0.25"/>
+          </svg>
+        </div>
+      </div>
+
+    </div><!-- /mgrid -->
+  </div><!-- /main -->
+
+  <!-- 15-DAY FORECAST -->
+  <div class="fcast" id="fcastEl">
+    <div class="ftitle">16-Day Forecast</div>
+    <div class="frow" id="fRow"></div>
+  </div>
+</div><!-- /dash -->
+
+<script>
+let _instId=new URLSearchParams(location.search).get('id')||'';
+const cfgKey=()=>`wu_cfg_${_instId}`;
+const histKey=()=>`wu_hist_${_instId}`;
+function assignId(){
+  if(!_instId){
+    _instId=(crypto.randomUUID?.()?.replace(/-/g,'').slice(0,8))||Math.random().toString(16).slice(2,10);
+    history.replaceState(null,'',`?id=${_instId}`);
+  }
+  _showInstId();
+}
+function _showInstId(){
+  const el=$('instId');if(el)el.textContent=_instId;
+  const w=$('instRow');if(w)w.classList.toggle('h',!_instId);
+}
+function copyInstUrl(){
+  navigator.clipboard?.writeText(location.origin+location.pathname+'?id='+_instId).catch(()=>{});
+}
+
+const WMO_ICONS={
+  0:'☀️',1:'🌤️',2:'⛅',3:'☁️',
+  45:'🌫️',48:'🌫️',
+  51:'🌦',53:'🌦',55:'🌦',56:'🌧',57:'🌧',
+  61:'🌧',63:'🌧',65:'🌧',66:'🌧',67:'🌧',
+  71:'❄️',73:'❄️',75:'❄️',77:'❄️',
+  80:'🌦',81:'🌦',82:'🌦',85:'🌨',86:'🌨',
+  95:'⛈',96:'⛈',99:'⛈'
+};
+const WMO_COND={
+  0:'Clear Sky',1:'Mainly Clear',2:'Partly Cloudy',3:'Overcast',
+  45:'Fog',48:'Freezing Fog',
+  51:'Light Drizzle',53:'Moderate Drizzle',55:'Heavy Drizzle',
+  56:'Light Freezing Drizzle',57:'Freezing Drizzle',
+  61:'Light Rain',63:'Moderate Rain',65:'Heavy Rain',
+  66:'Light Freezing Rain',67:'Freezing Rain',
+  71:'Light Snow',73:'Moderate Snow',75:'Heavy Snow',77:'Snow Grains',
+  80:'Light Rain Showers',81:'Rain Showers',82:'Heavy Rain Showers',
+  85:'Light Snow Showers',86:'Snow Showers',
+  95:'Thunderstorm',96:'Thunderstorm & Hail',99:'Thunderstorm & Heavy Hail'
+};
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dirOf=d=>DIRS[Math.round(d/22.5)%16];
+const $=id=>document.getElementById(id);
+const st=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+const f1=v=>v!=null?Number(v).toFixed(1):'—';
+const f0=v=>v!=null?Math.round(Number(v)).toString():'—';
+
+// ── CONFIG ──
+let cfg={stationId:'',apiKey:'',units:'m',refresh:300};
+function loadCfg(){if(!_instId)return;try{const s=localStorage.getItem(cfgKey());if(s)cfg={...cfg,...JSON.parse(s)};}catch(e){}}
+function saveCfg(){if(!_instId)return;try{localStorage.setItem(cfgKey(),JSON.stringify(cfg));}catch(e){}}
+
+// ── HISTORY (pressure trend + daily peaks) ──
+let hist=[];
+function loadHist(){if(!_instId){hist=[];return;}try{hist=JSON.parse(localStorage.getItem(histKey())||'[]');}catch(e){hist=[];}}
+function saveHist(){
+  if(!_instId)return;
+  const cut=Date.now()-25*3600*1000;
+  hist=hist.filter(r=>r.ts>cut);
+  try{localStorage.setItem(histKey(),JSON.stringify(hist));}catch(e){}
+}
+function pushReading(ts,pres,wind,solar){
+  hist.push({ts,pres:+pres||0,wind:+wind||0,solar:+solar||0});
+  saveHist();
+}
+function pressTrend(curPres,nowTs){
+  const target=nowTs-3*3600*1000;
+  const old=[...hist].filter(r=>r.ts<=target).sort((a,b)=>b.ts-a.ts)[0];
+  if(!old)return{txt:'—',ch:null};
+  const d=curPres-old.pres;
+  return{txt:d>0.3?'Rising':d<-0.3?'Falling':'Steady',ch:d};
+}
+function dayPeak(field,cur,nowTs){
+  const mn=new Date(nowTs);mn.setHours(0,0,0,0);
+  const vals=hist.filter(r=>r.ts>=mn.getTime()).map(r=>r[field]);
+  vals.push(+cur||0);
+  return Math.max(0,...vals);
+}
+
+// ── UV ──
+function uvInfo(u){
+  if(u>=11)return{lv:'Extreme',  col:'#c040c0',pr:'SPF 50+, avoid sun'};
+  if(u>=8) return{lv:'Very High',col:'#c040c0',pr:'SPF 50+, avoid 10am–4pm'};
+  if(u>=6) return{lv:'High',     col:'#f06030',pr:'SPF 30+, seek shade'};
+  if(u>=3) return{lv:'Moderate', col:'#f0c030',pr:'SPF 15+ recommended'};
+  if(u>=1) return{lv:'Low',      col:'var(--green)',pr:'No protection needed'};
+  return   {lv:'None',           col:'var(--green)',pr:'No protection needed'};
+}
+
+// ── UNITS ──
+const isM=()=>cfg.units==='m';
+function windU(){return isM()?' km/h':' mph';}
+function presU(){return isM()?' hPa':' inHg';}
+function precU(){return isM()?' mm':' in';}
+function presAngle(p){
+  const lo=isM()?960:28.4,hi=isM()?1060:31.3;
+  return Math.max(-90,Math.min(90,((p-lo)/(hi-lo))*180-90));
+}
+function presLabels(){return isM()?['960','1060']:['28.4','31.3'];}
+
+// ── RENDER OBS ──
+function renderObs(obs,fc){
+  const m=isM()?obs.metric:obs.imperial;
+  if(!m)return;
+  const ts=obs.obsTimeUtc?new Date(obs.obsTimeUtc).getTime():Date.now();
+
+  pushReading(ts, m.pressure, m.windSpeed, obs.solarRadiation??0);
+  const pt=pressTrend(+m.pressure||0,ts);
+  const wPk=dayPeak('wind',m.windSpeed,ts);
+  const sPk=dayPeak('solar',obs.solarRadiation??0,ts);
+
+  // Header
+  st('stnId',obs.stationID||cfg.stationId);
+  st('stnLoc',obs.neighborhood||'');
+  lastObsTs=ts; st('obsAgo','just now');
+  $('connDot').className='dot on'; st('connTxt','CONNECTED');
+
+  // Temperature
+  const temp=m.temp!=null?+m.temp:null;
+  if(temp!=null){
+    const tStr=temp.toFixed(1);
+    const dot=tStr.indexOf('.');
+    st('tInt',tStr.slice(0,dot));
+    st('tDec',tStr.slice(dot));
+  }
+  st('tUnit',isM()?'°C':'°F');
+  const fl=temp!=null?(temp<10?(m.windChill??temp):temp>26?(m.heatIndex??temp):temp):null;
+  st('tFl',fl!=null?f0(fl):'—');
+
+  // Condition from Open-Meteo forecast day[0]
+  let icon='🌡️',cname='';
+  if(fc?.daily?.weathercode?.[0]!=null){
+    const wc=fc.daily.weathercode[0];
+    icon=WMO_ICONS[wc]||'🌡️';
+    cname=WMO_COND[wc]||'';
+  }
+  if(!cname){
+    const sol=+(obs.solarRadiation??0);
+    cname=sol>500?'Sunny':sol>100?'Partly Cloudy':sol>0?'Mostly Cloudy':'Cloudy';
+  }
+  $('cIcon').textContent=icon; st('cName',cname); st('cDesc','');
+
+  // Lo/Hi
+  const tlo=fc?.daily?.temperature_2m_min?.[0];
+  const thi=fc?.daily?.temperature_2m_max?.[0];
+  st('tLo',tlo!=null?f0(tlo)+'°':'—');
+  st('tHi',thi!=null?f0(thi)+'°':'—');
+  if(tlo!=null&&thi!=null&&thi>tlo&&temp!=null){
+    $('thumb').style.left=Math.max(2,Math.min(98,(temp-tlo)/(thi-tlo)*100))+'%';
+  }
+
+  // Humidity ring
+  const hum=+obs.humidity||0;
+  st('vHum',hum); st('vDew',f1(m.dewpt));
+  $('hArc').setAttribute('stroke-dashoffset',(169.6*(1-hum/100)).toFixed(1));
+
+  // Wind
+  st('vWind',f1(m.windSpeed)); $('vWindU').textContent=windU();
+  st('vWDir',dirOf(obs.winddir||0)); st('vWDeg',obs.winddir||0);
+  st('vGust',f1(m.windGust)); $('vGustU').textContent=windU();
+  st('vWPk',f1(wPk)); $('vWPkU').textContent=windU();
+  $('wNeedle').setAttribute('transform',`rotate(${obs.winddir||0} 34 34)`);
+
+  // Pressure
+  const pres=+(m.pressure||0);
+  st('vPres',isM()?f0(pres):f1(pres)); $('vPresU').textContent=presU();
+  st('vPTrend',pt.txt);
+  $('vPArrow').textContent=pt.ch===null?'—':pt.ch>0?'▲':'▼';
+  if(pt.ch!==null){
+    const c=pt.ch,abs=Math.abs(c).toFixed(isM()?2:3);
+    st('vPCh',(c>=0?'+':'−')+abs);
+  } else st('vPCh','—');
+  $('vPChU').textContent=presU();
+  $('pNeedle').setAttribute('transform',`rotate(${presAngle(pres).toFixed(1)} 33 44)`);
+  const [plo,phi]=presLabels(); st('pLo',plo); st('pHi',phi);
+
+  // Precip
+  const prec=+(m.precipTotal??0);
+  const rate=+(m.precipRate??0);
+  st('vPrec',f1(prec)); $('vPrecU').textContent=precU().trim();
+  st('vRate',f1(rate)); $('vRateU').textContent=isM()?' mm/hr':' in/hr';
+  st('v7d','—'); $('v7dU').textContent=precU();
+  const maxP=isM()?50:2;
+  const rh=Math.min(42,prec/maxP*42);
+  $('rCol').setAttribute('y',62-rh); $('rCol').setAttribute('height',rh);
+
+  // UV
+  const uv=+(obs.uv??0); const ui=uvInfo(uv);
+  st('vUV',uv); $('vUVLv').textContent=ui.lv; $('vUVLv').style.color=ui.col;
+  st('vUVPr',ui.pr);
+  [['uvL',1],['uvM',3],['uvH',6],['uvVH',8],['uvX',11]].forEach(([id,th])=>{
+    $(id).style.opacity=uv>=th?'0.8':'0';
+  });
+
+  // Solar
+  const sol=+(obs.solarRadiation??0);
+  st('vSol',f1(sol)); st('vSolPk',f0(sPk));
+  const frac=sPk>0?Math.min(1,sol/sPk):sol>0?0.5:0;
+  const rc=Math.round(100+frac*155), gc=Math.round(80+frac*110);
+  const col=`rgb(${rc},${gc},40)`;
+  $('sDisc').setAttribute('fill',col); $('sDisc').setAttribute('opacity',(0.18+frac*.72).toFixed(2));
+  $('sRays').setAttribute('stroke',col); $('sRays').setAttribute('opacity',(0.18+frac*.62).toFixed(2));
+}
+
+function renderForecast(daily){
+  const row=$('fRow'); row.innerHTML='';
+  if(!daily?.time) return;
+  const n=Math.min(16,daily.time.length);
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');
+    c.className='fc'+(i===0?' td':'');
+    const d=new Date(daily.time[i]+'T12:00:00');
+    const dow=d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();
+    const day=i===0?'TODAY':dow;
+    const dt=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const wc=daily.weathercode?.[i];
+    const icon=WMO_ICONS[wc]||'🌤️';
+    const hi=daily.temperature_2m_max?.[i];
+    const lo=daily.temperature_2m_min?.[i];
+    const pct=daily.precipitation_probability_max?.[i]??0;
+    c.innerHTML=`<div class="fcd">${day}</div><div class="fcdt">${dt}</div>`+
+      `<div class="fcic">${icon}</div>`+
+      `<div class="fct"><span class="fchi">${hi!=null?Math.round(hi)+'°':'—'}</span> `+
+      `<span class="fclo">${lo!=null?Math.round(lo)+'°':'—'}</span></div>`+
+      `<div class="fcp">💧 ${pct}%</div>`+
+      `<div class="fcbar"><div class="fcbf" style="width:${pct}%"></div></div>`;
+    row.appendChild(c);
+  }
+}
+
+// ── AGO TICKER ──
+let lastObsTs=null;
+function fmtAgo(ts){
+  const s=Math.round((Date.now()-ts)/1000);
+  if(s<30)  return 'just now';
+  if(s<90)  return `${s} sec ago`;
+  if(s<3600)return `${Math.round(s/60)} min ago`;
+  return `${Math.floor(s/3600)}h ago`;
+}
+function tickAgo(){if(lastObsTs)st('obsAgo',fmtAgo(lastObsTs));}
+setInterval(tickAgo,10000);
+
+// ── FETCH ──
+let timer=null;
+
+async function fetchData(firstLoad=false){
+  if(firstLoad){$('spinEl').classList.remove('h');$('dash').classList.add('h');}
+  $('errBar').style.display='none';
+  try{
+    const obsUrl=`https://api.weather.com/v2/pws/observations/current`+
+      `?stationId=${encodeURIComponent(cfg.stationId)}&format=json&units=${cfg.units}`+
+      `&numericPrecision=decimal&apiKey=${encodeURIComponent(cfg.apiKey)}`;
+    const obsRes=await fetch(obsUrl);
+    if(!obsRes.ok){
+      const msg={401:'Invalid API key.',403:'Invalid API key.',404:'Station not found.'}[obsRes.status]||`Error ${obsRes.status}`;
+      throw new Error(msg);
+    }
+    const obsJson=await obsRes.json();
+    const obs=obsJson.observations?.[0];
+    if(!obs) throw new Error('No data returned for this station.');
+
+    let fc=null;
+    if(obs.lat!=null&&obs.lon!=null){
+      try{
+        const tUnit=isM()?'celsius':'fahrenheit';
+        const pUnit=isM()?'mm':'inch';
+        const fcUrl=`https://api.open-meteo.com/v1/forecast`+
+          `?latitude=${obs.lat}&longitude=${obs.lon}&forecast_days=16&timezone=auto`+
+          `&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max`+
+          `&temperature_unit=${tUnit}&precipitation_unit=${pUnit}`;
+        const fcRes=await fetch(fcUrl);
+        if(fcRes.ok) fc=await fcRes.json();
+      }catch(e){/* forecast optional */}
+    }
+
+    $('spinEl').classList.add('h');
+    $('hdr').classList.remove('h');
+    $('dash').classList.remove('h');
+    $('fcastEl').classList.toggle('h',!fc?.daily);
+
+    renderObs(obs,fc);
+    if(fc?.daily) renderForecast(fc.daily);
+
+  }catch(e){
+    $('spinEl').classList.add('h');
+    if($('dash').classList.contains('h')){
+      $('setupErr').textContent=e.message||'Connection failed.';
+      $('overlay').classList.remove('h');
+    }else{
+      const b=$('errBar');
+      b.textContent=`⚠ Refresh failed: ${e.message||'Network error'} — showing last data.`;
+      b.style.display='block';
+    }
+  }
+}
+
+function startTimer(){
+  clearInterval(timer);
+  timer=setInterval(()=>fetchData(false),(cfg.refresh||300)*1000);
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){fetchData(false);startTimer();}
+  else clearInterval(timer);
+});
+
+// ── CLOCK ──
+function tickClock(){
+  const n=new Date(),h=n.getHours(),m=n.getMinutes().toString().padStart(2,'0');
+  const ap=h>=12?'PM':'AM',h12=h%12||12;
+  $('clock').innerHTML=`${h12}:${m}<sup>${ap}</sup>`;
+  const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('cdate').textContent=`${D[n.getDay()]}, ${M[n.getMonth()]} ${n.getDate()}`;
+}
+tickClock(); setInterval(tickClock,1000);
+
+// ── CONFIG UI ──
+function connect(){
+  const sid=($('cfgStn').value||'').trim().toUpperCase();
+  const key=($('cfgKey').value||'').trim();
+  if(!sid){$('setupErr').textContent='Enter a station ID.';return;}
+  if(!key){$('setupErr').textContent='Enter your API key.';return;}
+  $('setupErr').textContent='';
+  assignId();
+  cfg={stationId:sid,apiKey:key,units:$('cfgUnits').value,refresh:+$('cfgRef').value||300};
+  saveCfg(); loadHist();
+  $('overlay').classList.add('h');
+  fetchData(true).then(()=>startTimer());
+}
+
+function openCfg(){
+  $('cfgStn').value=cfg.stationId; $('cfgKey').value=cfg.apiKey;
+  $('cfgUnits').value=cfg.units; $('cfgRef').value=cfg.refresh;
+  $('setupErr').textContent=''; _showInstId(); $('overlay').classList.remove('h');
+}
+
+// ── INIT ──
+loadCfg(); loadHist();
+const _p=new URLSearchParams(location.search);
+const _urlStn=(_p.get('station')||_p.get('stationId')||'').trim().toUpperCase();
+const _urlKey=(_p.get('key')||_p.get('apiKey')||'').trim();
+if(_urlStn&&_urlKey){
+  if(!_instId){_instId=_urlStn.toLowerCase().replace(/[^a-z0-9]/g,'_');history.replaceState(null,'',`?id=${_instId}`);}
+  cfg.stationId=_urlStn;cfg.apiKey=_urlKey;
+  if(_p.get('units'))cfg.units=_p.get('units');
+  if(_p.get('refresh'))cfg.refresh=+_p.get('refresh')||cfg.refresh;
+  saveCfg();
+  $('overlay').classList.add('h');
+  fetchData(true).then(()=>startTimer());
+}else if(_instId&&cfg.stationId&&cfg.apiKey){
+  $('overlay').classList.add('h');
+  fetchData(true).then(()=>startTimer());
+}else{
+  _showInstId();
+}
+</script>
