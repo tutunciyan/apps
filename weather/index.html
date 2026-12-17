@@ -19,119 +19,119 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{
   background:var(--bg);color:var(--fg);
-  font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.4;
+  font-family:'Inter',system-ui,sans-serif;font-size:12px;line-height:1.35;
   min-height:100vh;
-  padding-left:max(14px,env(safe-area-inset-left,0px));
-  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-left:max(10px,env(safe-area-inset-left,0px));
+  padding-right:max(10px,env(safe-area-inset-right,0px));
   padding-block:0;
 }
 
 /* ── SETUP OVERLAY ── */
-.overlay{position:fixed;inset:0;background:rgba(8,8,12,.93);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
-.setup-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:30px 32px;width:100%;max-width:420px}
-.setup-logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-.smark{width:44px;height:44px;border-radius:9px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;color:#fff}
-.sname .w{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700}
-.sname .s{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.setup-h{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;margin-bottom:5px}
-.setup-sub{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6}
-.fg{margin-bottom:13px}
-.fl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
-.fi{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:9px 11px;font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.overlay{position:fixed;inset:0;background:rgba(8,8,12,.93);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 26px;width:100%;max-width:400px}
+.setup-logo{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.smark{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;color:#fff}
+.sname .w{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700}
+.sname .s{font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.setup-h{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px}
+.setup-sub{font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.fg{margin-bottom:11px}
+.fl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.fi{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:7px 10px;font-size:12px;font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
 .fi:focus{border-color:var(--blue)}
 .fi::placeholder{color:var(--dim)}
-.frow2{display:flex;gap:10px}
+.frow2{display:flex;gap:8px}
 .frow2 .fg{flex:1}
-.fhint{font-size:11px;color:var(--dim);margin-top:4px}
+.fhint{font-size:10px;color:var(--dim);margin-top:3px}
 .fhint a{color:var(--blue);text-decoration:none}
-.btn-go{width:100%;margin-top:4px;background:var(--blue);color:#000;border:none;border-radius:7px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:opacity .15s}
+.btn-go{width:100%;margin-top:4px;background:var(--blue);color:#000;border:none;border-radius:7px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:opacity .15s}
 .btn-go:hover{opacity:.85}
-.setup-err{font-size:12px;color:var(--red);margin-top:9px;text-align:center;min-height:16px}
+.setup-err{font-size:11px;color:var(--red);margin-top:8px;text-align:center;min-height:15px}
 
 /* ── SPINNER ── */
-.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40vh;gap:14px}
-.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite}
+.spinner-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40vh;gap:12px}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.spin-txt{font-size:13px;color:var(--muted)}
+.spin-txt{font-size:12px;color:var(--muted)}
 
 /* ── HEADER ── */
-.hdr{display:flex;align-items:center;gap:14px;padding-block:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
-.lmark{width:40px;height:40px;border-radius:9px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:#fff}
-.lname .w{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.3px}
-.lname .s{font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hdr{display:flex;align-items:center;gap:10px;padding-block:7px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.lmark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#1a6fa8,#2a9fd8);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;color:#fff}
+.lname .w{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;letter-spacing:-.3px}
+.lname .s{font-size:8px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .stn{flex:1;min-width:0}
-.stn-id{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:600}
-.stn-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
-.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.dot.on{background:var(--green);box-shadow:0 0 5px var(--green)}
+.stn-id{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;display:flex;align-items:center;gap:5px}
+.stn-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:1px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot.on{background:var(--green);box-shadow:0 0 4px var(--green)}
 .dot.off{background:var(--dim)}
-.hdr-r{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.clock{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-1px;text-align:right}
-.clock sup{font-size:13px;font-weight:500;vertical-align:super;letter-spacing:0}
-.cdate{font-size:11px;color:var(--muted);text-align:right;margin-top:1px}
-.gear{background:none;border:1px solid var(--border);border-radius:7px;color:var(--muted);padding:7px 9px;font-size:15px;cursor:pointer;line-height:1;transition:color .15s,border-color .15s}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.clock{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-align:right}
+.clock sup{font-size:10px;font-weight:500;vertical-align:super;letter-spacing:0}
+.cdate{font-size:10px;color:var(--muted);text-align:right;margin-top:1px}
+.gear{background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);padding:5px 7px;font-size:13px;cursor:pointer;line-height:1;transition:color .15s,border-color .15s}
 .gear:hover{color:var(--fg);border-color:var(--muted)}
 
 /* ── ERROR BAR ── */
-.errbar{display:none;background:rgba(232,72,72,.1);border:1px solid rgba(232,72,72,.25);border-radius:6px;padding:7px 11px;font-size:12px;color:#f09090;margin-block:7px}
+.errbar{display:none;background:rgba(232,72,72,.1);border:1px solid rgba(232,72,72,.25);border-radius:5px;padding:5px 10px;font-size:11px;color:#f09090;margin-block:5px}
 
 /* ── MAIN ── */
-.main{display:flex;gap:8px;padding-block:8px;align-items:start}
+.main{display:flex;gap:7px;padding-block:7px;align-items:start}
 
 /* Temp panel */
-.tp{flex:0 0 288px}
+.tp{flex:0 0 210px}
 .tdisp{display:flex;align-items:flex-start}
-.tint{font-family:'Space Grotesk',sans-serif;font-size:130px;font-weight:700;line-height:.88;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-6px}
-.tsuf{display:flex;flex-direction:column;padding-top:6px;min-height:112px}
-.tunit{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:300;color:var(--fg);margin-left:3px}
+.tint{font-family:'Space Grotesk',sans-serif;font-size:88px;font-weight:700;line-height:.88;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-4px}
+.tsuf{display:flex;flex-direction:column;padding-top:4px;min-height:76px}
+.tunit{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:300;color:var(--fg);margin-left:2px}
 .tspc{flex:1}
-.tdec{font-family:'Space Grotesk',sans-serif;font-size:54px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1}
-.tfl{font-size:15px;color:var(--muted);margin-top:7px}
-.cond{display:flex;align-items:center;gap:10px;margin-top:14px}
-.cicon{font-size:44px;flex-shrink:0;line-height:1}
-.cname{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:500}
-.cdesc{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;max-width:195px}
-.lohi{margin-top:20px}
-.lohi-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tdec{font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+.tfl{font-size:11px;color:var(--muted);margin-top:5px}
+.cond{display:flex;align-items:center;gap:7px;margin-top:9px}
+.cicon{font-size:30px;flex-shrink:0;line-height:1}
+.cname{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:500}
+.cdesc{font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px;max-width:140px}
+.lohi{margin-top:12px}
+.lohi-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:5px}
 .lohi-lbl strong{color:var(--fg);font-weight:600}
-.sltrack{height:6px;border-radius:3px;background:linear-gradient(to right,#3878d8 0%,#4ab4da 22%,#42c842 44%,#d8a030 68%,#e05828 100%);position:relative}
-.slthumb{width:14px;height:14px;background:var(--amber);border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);border:2px solid var(--bg);box-shadow:0 0 6px rgba(232,160,48,.5)}
+.sltrack{height:5px;border-radius:3px;background:linear-gradient(to right,#3878d8 0%,#4ab4da 22%,#42c842 44%,#d8a030 68%,#e05828 100%);position:relative}
+.slthumb{width:11px;height:11px;background:var(--amber);border-radius:50%;position:absolute;top:50%;transform:translate(-50%,-50%);border:2px solid var(--bg);box-shadow:0 0 5px rgba(232,160,48,.5)}
 
 /* Metric grid */
-.mgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px 14px}
-.clabel{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:9px}
-.bval{font-family:'Space Grotesk',sans-serif;font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.bunit{font-size:17px;font-weight:300;color:var(--muted)}
-.sl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:9px;margin-bottom:2px}
-.sv{font-family:'Space Grotesk',sans-serif;font-size:19px;font-variant-numeric:tabular-nums}
-.sv small{font-size:11px;color:var(--muted)}
-.r2{display:flex;justify-content:space-between;gap:6px;margin-top:9px}
-.ci{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:9px 10px}
+.clabel{font-size:9px;font-weight:600;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.bval{font-family:'Space Grotesk',sans-serif;font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.bunit{font-size:13px;font-weight:300;color:var(--muted)}
+.sl{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px;margin-bottom:1px}
+.sv{font-family:'Space Grotesk',sans-serif;font-size:14px;font-variant-numeric:tabular-nums}
+.sv small{font-size:10px;color:var(--muted)}
+.r2{display:flex;justify-content:space-between;gap:5px;margin-top:6px}
+.ci{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
 .ci svg{flex-shrink:0}
 
 /* ── FORECAST ── */
-.fcast{border-top:1px solid var(--border);padding-block:11px;margin-bottom:8px}
-.ftitle{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
-.frow{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px}
-.fc{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:9px 7px;text-align:center}
+.fcast{border-top:1px solid var(--border);padding-block:8px;margin-bottom:6px}
+.ftitle{font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.frow{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:6px 5px;text-align:center}
 .fc.td{border-color:var(--blue);background:rgba(74,180,218,.07)}
-.fcd{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
-.fcdt{font-size:10px;color:var(--muted)}
-.fcic{font-size:25px;margin:5px 0 4px;line-height:1}
-.fct{font-size:12px;font-variant-numeric:tabular-nums}
+.fcd{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.fcdt{font-size:9px;color:var(--muted)}
+.fcic{font-size:20px;margin:3px 0 2px;line-height:1}
+.fct{font-size:11px;font-variant-numeric:tabular-nums}
 .fchi{color:var(--fg);font-weight:500}
 .fclo{color:var(--muted)}
-.fcp{font-size:10px;color:var(--blue);margin-top:3px}
-.fcbar{height:2px;background:var(--border);border-radius:1px;margin-top:4px;overflow:hidden}
+.fcp{font-size:9px;color:var(--blue);margin-top:2px}
+.fcbar{height:2px;background:var(--border);border-radius:1px;margin-top:3px;overflow:hidden}
 .fcbf{height:100%;background:var(--blue);border-radius:1px}
 
-@media(max-width:820px){.main{flex-direction:column}.tp{flex:none;width:100%}.mgrid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:460px){.mgrid{grid-template-columns:1fr}.tint{font-size:96px}}
-.inst-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
-.inst-id{font-family:monospace;font-size:12px;color:var(--blue);background:rgba(74,180,218,.08);padding:2px 7px;border-radius:4px;letter-spacing:.03em}
-.inst-copy{margin-left:auto;background:none;border:1px solid var(--border);border-radius:5px;color:var(--muted);font-size:11px;padding:4px 9px;cursor:pointer;transition:color .15s,border-color .15s}
+@media(max-width:720px){.main{flex-direction:column}.tp{flex:none;width:100%}.mgrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:460px){.mgrid{grid-template-columns:repeat(2,1fr)}.tint{font-size:72px}}
+.inst-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;color:var(--muted)}
+.inst-id{font-family:monospace;font-size:11px;color:var(--blue);background:rgba(74,180,218,.08);padding:2px 6px;border-radius:4px;letter-spacing:.03em}
+.inst-copy{margin-left:auto;background:none;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:10px;padding:3px 8px;cursor:pointer;transition:color .15s,border-color .15s}
 .inst-copy:hover{color:var(--fg);border-color:var(--muted)}
 .h{display:none!important}
 </style>
@@ -214,7 +214,7 @@ body{
     <div class="lname"><div class="w">Weather Underground</div><div class="s">Personal Weather Station</div></div>
   </div>
   <div class="stn">
-    <div class="stn-id" id="stnId">—</div>
+    <div class="stn-id"><span id="stnId">—</span><button class="gear" id="refreshBtn" onclick="manualRefresh()" title="Refresh data">↻</button><button class="gear" onclick="openCfg()" title="Settings">⚙</button></div>
     <div class="stn-meta">
       <span id="stnLoc">—</span>
       <span class="dot off" id="connDot"></span>
@@ -227,7 +227,6 @@ body{
       <div class="clock" id="clock"></div>
       <div class="cdate" id="cdate"></div>
     </div>
-    <button class="gear" onclick="openCfg()" title="Settings">⚙</button>
   </div>
 </div>
 
@@ -279,7 +278,7 @@ body{
             <div class="sl">Dew Point</div>
             <div class="sv"><span id="vDew">—</span>°</div>
           </div>
-          <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 68 68" aria-hidden="true">
             <circle cx="34" cy="34" r="27" fill="none" stroke="#24243a" stroke-width="6"/>
             <circle id="hArc" cx="34" cy="34" r="27" fill="none" stroke="var(--blue)" stroke-width="6"
               stroke-linecap="round" transform="rotate(-90 34 34)" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
@@ -292,14 +291,14 @@ body{
         <div class="clabel">Wind</div>
         <div class="ci">
           <div>
-            <div class="bval" style="font-size:40px"><span id="vWind">—</span><span class="bunit" style="font-size:12px" id="vWindU"> km/h</span></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px"><span id="vWDir">—</span> · <span id="vWDeg">—</span>°</div>
+            <div class="bval" style="font-size:28px"><span id="vWind">—</span><span class="bunit" style="font-size:11px" id="vWindU"> km/h</span></div>
+            <div style="font-size:10px;color:var(--muted);margin-top:1px"><span id="vWDir">—</span> · <span id="vWDeg">—</span>°</div>
             <div class="r2">
               <div><div class="sl">Gusts</div><div class="sv"><span id="vGust">—</span><small id="vGustU"> km/h</small></div></div>
-              <div><div class="sl">Peak Today</div><div class="sv"><span id="vWPk">—</span><small id="vWPkU"> km/h</small></div></div>
+              <div><div class="sl">Peak</div><div class="sv"><span id="vWPk">—</span><small id="vWPkU"> km/h</small></div></div>
             </div>
           </div>
-          <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 68 68" aria-hidden="true">
             <circle cx="34" cy="34" r="30" fill="#18181f" stroke="#24243a" stroke-width="1.5"/>
             <circle cx="34" cy="34" r="21" fill="none" stroke="#20202e" stroke-width="1"/>
             <text x="34" y="11" text-anchor="middle" fill="var(--dim)" font-size="8.5" font-family="Inter,sans-serif">N</text>
@@ -319,21 +318,21 @@ body{
         <div class="clabel">Pressure</div>
         <div class="ci" style="align-items:start">
           <div style="flex:1">
-            <div class="bval" style="font-size:38px"><span id="vPres">—</span><span class="bunit" style="font-size:12px" id="vPresU"> hPa</span></div>
-            <div class="r2" style="margin-top:14px">
+            <div class="bval" style="font-size:26px"><span id="vPres">—</span><span class="bunit" style="font-size:11px" id="vPresU"> hPa</span></div>
+            <div class="r2" style="margin-top:8px">
               <div>
                 <div class="sl">Trend</div>
-                <div class="sv" style="font-size:16px;display:flex;align-items:center;gap:3px">
+                <div class="sv" style="font-size:13px;display:flex;align-items:center;gap:2px">
                   <span id="vPArrow" style="color:var(--blue)">—</span><span id="vPTrend">—</span>
                 </div>
               </div>
               <div>
-                <div class="sl">3-HR Change</div>
-                <div class="sv" style="font-size:15px"><span id="vPCh">—</span><small id="vPChU"> hPa</small></div>
+                <div class="sl">3-HR Δ</div>
+                <div class="sv" style="font-size:12px"><span id="vPCh">—</span><small id="vPChU"> hPa</small></div>
               </div>
             </div>
           </div>
-          <svg width="66" height="50" viewBox="0 0 66 50" aria-hidden="true">
+          <svg width="50" height="38" viewBox="0 0 66 50" aria-hidden="true">
             <path d="M5,44 A28,28 0 0,1 61,44" fill="none" stroke="#24243a" stroke-width="5" stroke-linecap="round"/>
             <path d="M5,44 A28,28 0 0,1 61,44" fill="none" stroke="#d05830" stroke-width="5" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="20"/>
             <line id="pNeedle" x1="33" y1="44" x2="33" y2="18" stroke="#f04030" stroke-width="2.5" stroke-linecap="round" transform="rotate(0 33 44)"/>
@@ -350,13 +349,13 @@ body{
         <div class="ci">
           <div>
             <div class="bval"><span id="vPrec">—</span><span class="bunit" id="vPrecU">mm</span></div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px">Today</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:1px">Today</div>
             <div class="r2">
               <div><div class="sl">Rate</div><div class="sv"><span id="vRate">—</span><small id="vRateU"> mm/hr</small></div></div>
               <div><div class="sl">7-Day</div><div class="sv"><span id="v7d">—</span><small id="v7dU"> mm</small></div></div>
             </div>
           </div>
-          <svg width="36" height="78" viewBox="0 0 36 78" aria-hidden="true">
+          <svg width="26" height="58" viewBox="0 0 36 78" aria-hidden="true">
             <rect x="10" y="6" width="16" height="56" rx="2" fill="none" stroke="#303048" stroke-width="1.5"/>
             <rect id="rCol" x="12" y="61" width="12" height="0" fill="var(--blue)" rx="1"/>
             <line x1="10" y1="62" x2="26" y2="62" stroke="#303048" stroke-width="1"/>
@@ -373,11 +372,11 @@ body{
         <div class="ci">
           <div>
             <div class="bval"><span id="vUV">—</span></div>
-            <div id="vUVLv" style="font-size:15px;font-weight:500;color:var(--green);margin-top:3px">—</div>
-            <div class="sl" style="margin-top:10px">Protection</div>
-            <div id="vUVPr" style="font-size:12px;color:var(--muted)">—</div>
+            <div id="vUVLv" style="font-size:12px;font-weight:500;color:var(--green);margin-top:2px">—</div>
+            <div class="sl" style="margin-top:7px">Protection</div>
+            <div id="vUVPr" style="font-size:10px;color:var(--muted)">—</div>
           </div>
-          <svg width="58" height="68" viewBox="0 0 58 68" aria-hidden="true">
+          <svg width="42" height="50" viewBox="0 0 58 68" aria-hidden="true">
             <polygon points="29,5 1,63 57,63" fill="#1a1a26" stroke="#28283a" stroke-width="1.5"/>
             <polygon id="uvL"  points="1,63  57,63 41,51 17,51" fill="#42c842" opacity="0"/>
             <polygon id="uvM"  points="17,51 41,51 37,39 21,39" fill="#f0c030" opacity="0"/>
@@ -391,14 +390,14 @@ body{
 
       <!-- SOLAR RADIATION -->
       <div class="card">
-        <div class="clabel">Solar Radiation</div>
+        <div class="clabel">Solar</div>
         <div class="ci">
           <div>
-            <div class="bval" style="font-size:36px"><span id="vSol">—</span><span class="bunit" style="font-size:11px"> W/m²</span></div>
-            <div class="sl" style="margin-top:12px">Peak Today</div>
+            <div class="bval" style="font-size:26px"><span id="vSol">—</span><span class="bunit" style="font-size:10px"> W/m²</span></div>
+            <div class="sl" style="margin-top:8px">Peak Today</div>
             <div class="sv"><span id="vSolPk">—</span><small> W/m²</small></div>
           </div>
-          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true">
             <g id="sRays" stroke="#888" stroke-width="2.5" stroke-linecap="round" opacity="0.25">
               <line x1="32" y1="4"  x2="32" y2="11"/>
               <line x1="32" y1="53" x2="32" y2="60"/>
@@ -724,6 +723,17 @@ async function fetchData(firstLoad=false){
 function startTimer(){
   clearInterval(timer);
   timer=setInterval(()=>fetchData(false),(cfg.refresh||300)*1000);
+}
+
+function manualRefresh(){
+  const btn=$('refreshBtn');
+  if(btn){btn.disabled=true;btn.style.opacity='.4';}
+  fetchData(false).then(()=>{
+    startTimer();
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+  }).catch(()=>{
+    if(btn){btn.disabled=false;btn.style.opacity='';}
+  });
 }
 
 document.addEventListener('visibilitychange',()=>{
