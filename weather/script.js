@@ -2,10 +2,8 @@ let _instId=new URLSearchParams(location.search).get('id')||'';
 const cfgKey=()=>`wu_cfg_${_instId}`;
 const histKey=()=>`wu_hist_${_instId}`;
 function assignId(){
-  if(!_instId){
-    _instId=(crypto.randomUUID?.()?.replace(/-/g,'').slice(0,8))||Math.random().toString(16).slice(2,10);
-    history.replaceState(null,'',`?id=${_instId}`);
-  }
+  if(!_instId)return;
+  history.replaceState(null,'',`?id=${_instId}`);
   _showInstId();
 }
 function _showInstId(){
@@ -333,6 +331,7 @@ function connect(){
   if(!sid){$('setupErr').textContent='Enter a station ID.';return;}
   if(!key){$('setupErr').textContent='Enter your API key.';return;}
   $('setupErr').textContent='';
+  _instId=sid.toLowerCase().replace(/[^a-z0-9]/g,'_');
   assignId();
   cfg={stationId:sid,apiKey:key,units:$('cfgUnits').value,refresh:+$('cfgRef').value||300,days:+$('cfgDays').value||16};
   saveCfg(); loadHist();
