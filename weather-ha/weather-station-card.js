@@ -974,7 +974,8 @@
             gap: 4px 16px;
             margin-bottom: 8px;
           }
-          ha-formfield { display: flex; align-items: center; }
+          .tile-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; cursor: pointer; }
+          .tile-row span { font-size: 14px; color: var(--primary-text-color); }
         </style>
 
         <div class="sec first">Card</div>
@@ -985,8 +986,12 @@
         </select>
 
         <div class="sec">Forecast</div>
+        <label class="tile-row" for="ts-forecast">
+          <ha-switch id="ts-forecast"></ha-switch>
+          <span>Show forecast</span>
+        </label>
         <ha-entity-picker id="f-weather" label="Weather entity" allow-custom-entity></ha-entity-picker>
-        <ha-textfield id="f-days" label="Forecast days (0 = disable)" type="number" min="0" max="10"></ha-textfield>
+        <ha-textfield id="f-days" label="Forecast days" type="number" min="1" max="10"></ha-textfield>
 
         <div class="sec">Sensors</div>
         ${ENTITY_FIELDS.map(f =>
@@ -996,9 +1001,10 @@
         <div class="sec">Tiles</div>
         <div class="tile-grid">
           ${TILE_KEYS.map(k =>
-            `<ha-formfield label="${TILE_LABELS[k]}">
+            `<label class="tile-row" for="ts-${k}">
                <ha-switch id="ts-${k}"></ha-switch>
-             </ha-formfield>`
+               <span>${TILE_LABELS[k]}</span>
+             </label>`
           ).join('')}
         </div>
       `;
@@ -1020,12 +1026,20 @@
       if (this._hass) weatherEl.hass = this._hass;
       weatherEl.addEventListener('value-changed', e => this._emit({ weather: e.detail.value }));
 
+      // Forecast toggle
+      const fToggle = q('ts-forecast');
+      fToggle.checked = (c.forecast_days ?? 10) > 0;
+      fToggle.addEventListener('change', e =>
+        this._emit({ forecast_days: e.target.checked ? (parseInt(q('f-days').value, 10) || 5) : 0 })
+      );
+
       // Forecast days
       const daysEl = q('f-days');
-      daysEl.value = String(c.forecast_days ?? 10);
-      daysEl.addEventListener('change', e =>
-        this._emit({ forecast_days: Math.max(0, Math.min(10, parseInt(e.target.value, 10) || 0)) })
-      );
+      daysEl.value = String(c.forecast_days > 0 ? c.forecast_days : 5);
+      daysEl.addEventListener('change', e => {
+        if (!fToggle.checked) return;
+        this._emit({ forecast_days: Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 5)) });
+      });
 
       // Sensor entity pickers
       ENTITY_FIELDS.forEach(f => {
