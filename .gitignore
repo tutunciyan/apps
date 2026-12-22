@@ -6,3 +6,4 @@
 # Python bytecode from BMad helper scripts
 __pycache__/
 *.pyc
+.mcp.json
