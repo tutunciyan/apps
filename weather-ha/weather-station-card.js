@@ -191,6 +191,18 @@
   };
 
   // ── Helpers ───────────────────────────────────────────────────────────────
+
+  function autoName(hass, config) {
+    const tempId = config?.entities?.temperature;
+    if (!tempId || !hass) return 'Weather Station';
+    const prefix       = tempId.replace(/_[^_]+$/, '');
+    const stationId    = hass.states[`${prefix}_station_id`]?.state;
+    const neighborhood = hass.states[`${prefix}_neighborhood`]?.state;
+    if (stationId && neighborhood) return `${stationId} ${neighborhood}`;
+    if (stationId) return stationId;
+    return 'Weather Station';
+  }
+
   const DIRS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
   const dirOf = d => DIRS[Math.round(d / 22.5) % 16];
   const f1    = v => (v != null && !isNaN(+v)) ? (+v).toFixed(1)           : '—';
@@ -281,17 +293,18 @@
     .slthumb { width:11px; height:11px; background:var(--amber); border-radius:50%; position:absolute; top:50%; transform:translate(-50%,-50%); border:2px solid var(--bg); box-shadow:0 0 5px rgba(232,160,48,.5); }
 
     /* Metric grid */
-    .mgrid { flex:1; min-width:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:5px; }
+    .mgrid { flex:1; min-width:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:5px; overflow:hidden; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:7px; padding:9px 10px; }
-    .clabel { font-size:9px; font-weight:600; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+    .clabel { font-size:9px; font-weight:600; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .bval { font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
     .bunit { font-size:13px; font-weight:300; color:var(--muted); }
-    .sl { font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-top:6px; margin-bottom:1px; }
+    .sl { font-size:9px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-top:6px; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .sv { font-family:'Space Grotesk',sans-serif; font-size:14px; font-variant-numeric:tabular-nums; }
-    .sv small { font-size:10px; color:var(--muted); }
+    .sv small { font-size:10px; color:var(--muted); white-space:nowrap; }
     .r2 { display:flex; justify-content:space-between; gap:5px; margin-top:6px; }
-    .ci { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
-    .ci svg { flex-shrink:0; }
+    .ci { display:flex; align-items:flex-start; justify-content:space-between; gap:6px; overflow:hidden; }
+    .ci > div { flex:1; min-width:0; overflow:hidden; }
+    .ci > svg { flex-shrink:0; }
 
     /* FORECAST */
     .fcast { border-top:1px solid var(--border); padding-block:8px; margin-bottom:4px; }
@@ -311,14 +324,24 @@
 
     @container (max-width:720px) {
       .main { flex-direction:column; }
-      .tp { flex:none; width:100%; }
-      .mgrid { grid-template-columns:repeat(3,1fr); }
+      .tp { flex:none; width:100%; display:grid; grid-template-columns:auto 1fr; column-gap:14px; }
+      .tdisp { grid-column:1; grid-row:1; }
+      .tfl   { grid-column:1; grid-row:2; align-self:start; }
+      .cond  { grid-column:2; grid-row:1 / span 2; align-self:center; }
+      .lohi  { grid-column:1 / -1; grid-row:3; }
+      .mgrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    }
+    @container (max-width:560px) {
+      .mgrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
     }
     @container (max-width:460px) {
-      .mgrid { grid-template-columns:repeat(2,1fr); }
+      .mgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .tint { font-size:72px; }
     }
     .h { display:none !important; }
+
+    [data-hist] { cursor:pointer; }
+    [data-hist]:hover { opacity:.72; transition:opacity .12s; }
   `;
 
   // ── HTML template (language-aware) ────────────────────────────────────────
@@ -329,7 +352,6 @@
         <div class="lmark">ws</div>
         <div class="lname">
           <div class="w" id="stnId">Weather Station</div>
-          <div class="s">Home Assistant</div>
         </div>
       </div>
       <div class="stn">
@@ -354,7 +376,7 @@
 
         <!-- Temp panel -->
         <div class="tp">
-          <div class="tdisp">
+          <div class="tdisp" data-hist="temperature">
             <div class="tint" id="tInt">—</div>
             <div class="tsuf">
               <div class="tunit" id="tUnit">°C</div>
@@ -362,7 +384,7 @@
               <div class="tdec" id="tDec"></div>
             </div>
           </div>
-          <div class="tfl">${tr.feelsLike} <span id="tFl">—</span>°</div>
+          <div class="tfl" data-hist="feels_like">${tr.feelsLike} <span id="tFl">—</span>°</div>
           <div class="cond">
             <div class="cicon" id="cIcon">🌡️</div>
             <div>
@@ -386,9 +408,9 @@
             <div class="clabel">${tr.tHumidity}</div>
             <div class="ci">
               <div>
-                <div class="bval"><span id="vHum">—</span><span class="bunit">%</span></div>
+                <div class="bval" data-hist="humidity"><span id="vHum">—</span><span class="bunit">%</span></div>
                 <div class="sl">${tr.slDewPoint}</div>
-                <div class="sv"><span id="vDew">—</span>°</div>
+                <div class="sv" data-hist="dew_point"><span id="vDew">—</span>°</div>
               </div>
               <svg width="48" height="48" viewBox="0 0 68 68" aria-hidden="true">
                 <circle cx="34" cy="34" r="27" fill="none" stroke="#24243a" stroke-width="6"/>
@@ -403,7 +425,7 @@
             <div class="clabel">${tr.tWind}</div>
             <div class="ci">
               <div>
-                <div class="bval" style="font-size:28px">
+                <div class="bval" style="font-size:28px" data-hist="wind_speed">
                   <span id="vWind">—</span><span class="bunit" style="font-size:11px" id="vWindU"> km/h</span>
                 </div>
                 <div style="font-size:10px;color:var(--muted);margin-top:1px">
@@ -412,7 +434,7 @@
                 <div class="r2">
                   <div>
                     <div class="sl">${tr.slGusts}</div>
-                    <div class="sv"><span id="vGust">—</span><small id="vGustU"> km/h</small></div>
+                    <div class="sv" data-hist="wind_gust"><span id="vGust">—</span><small id="vGustU"> km/h</small></div>
                   </div>
                   <div>
                     <div class="sl">${tr.slPeak}</div>
@@ -439,7 +461,7 @@
             <div class="clabel">${tr.tPressure}</div>
             <div class="ci" style="align-items:start">
               <div style="flex:1">
-                <div class="bval" style="font-size:26px">
+                <div class="bval" style="font-size:26px" data-hist="pressure">
                   <span id="vPres">—</span><span class="bunit" style="font-size:11px" id="vPresU"> hPa</span>
                 </div>
                 <div class="r2" style="margin-top:8px">
@@ -470,12 +492,12 @@
             <div class="clabel">${tr.tPrecip}</div>
             <div class="ci">
               <div>
-                <div class="bval"><span id="vPrec">—</span><span class="bunit" id="vPrecU">mm</span></div>
+                <div class="bval" data-hist="precipitation"><span id="vPrec">—</span><span class="bunit" id="vPrecU">mm</span></div>
                 <div style="font-size:10px;color:var(--muted);margin-top:1px">${tr.slToday}</div>
                 <div class="r2">
                   <div>
                     <div class="sl">${tr.slRate}</div>
-                    <div class="sv"><span id="vRate">—</span><small id="vRateU"> mm/hr</small></div>
+                    <div class="sv" data-hist="precipitation_rate"><span id="vRate">—</span><small id="vRateU"> mm/hr</small></div>
                   </div>
                   <div>
                     <div class="sl">${tr.sl7Day}</div>
@@ -498,10 +520,10 @@
             <div class="clabel">${tr.tUvIndex}</div>
             <div class="ci">
               <div>
-                <div class="bval"><span id="vUV">—</span></div>
+                <div class="bval" data-hist="uv_index"><span id="vUV">—</span></div>
                 <div id="vUVLv" style="font-size:12px;font-weight:500;color:var(--green);margin-top:2px">—</div>
                 <div class="sl" style="margin-top:7px">${tr.slProtection}</div>
-                <div id="vUVPr" style="font-size:10px;color:var(--muted)">—</div>
+                <div id="vUVPr" style="font-size:10px;color:var(--muted);white-space:nowrap">—</div>
               </div>
               <svg width="42" height="50" viewBox="0 0 58 68" aria-hidden="true">
                 <polygon points="29,5 1,63 57,63" fill="#1a1a26" stroke="#28283a" stroke-width="1.5"/>
@@ -519,7 +541,7 @@
             <div class="clabel">${tr.tSolar}</div>
             <div class="ci">
               <div>
-                <div class="bval" style="font-size:26px">
+                <div class="bval" style="font-size:26px" data-hist="solar_radiation">
                   <span id="vSol">—</span><span class="bunit" style="font-size:10px"> W/m²</span>
                 </div>
                 <div class="sl" style="margin-top:8px">${tr.slPeakToday}</div>
@@ -598,6 +620,17 @@
         this.attachShadow({ mode: 'open' });
         this.shadowRoot.innerHTML = `<style>${STYLES}</style>${buildTemplate(tr)}`;
         this._startClock();
+        this.shadowRoot.addEventListener('click', e => {
+          const el = e.target.closest('[data-hist]');
+          if (!el) return;
+          const entityId = this._config?.entities?.[el.dataset.hist];
+          if (!entityId) return;
+          this.dispatchEvent(new CustomEvent('hass-more-info', {
+            detail: { entityId },
+            bubbles: true,
+            composed: true,
+          }));
+        });
       } else if (prevLang !== newLang) {
         clearInterval(this._clockTimer);
         this.shadowRoot.innerHTML = `<style>${STYLES}</style>${buildTemplate(tr)}`;
@@ -652,7 +685,7 @@
       const isM = this._isMetric();
 
       // Station name
-      this._st('stnId', this._config.name || 'Weather Station');
+      this._st('stnId', this._config.name || autoName(this._hass, this._config));
 
       // Tile visibility
       const tiles = this._config.tiles ?? {};
@@ -1014,6 +1047,7 @@
       // Station name
       const nameEl = q('f-name');
       nameEl.value = c.name ?? '';
+      nameEl.placeholder = autoName(this._hass, c);
       nameEl.addEventListener('change', e => this._emit({ name: e.target.value }));
 
       // Language
